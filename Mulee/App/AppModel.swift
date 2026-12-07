@@ -53,6 +53,7 @@ final class AppModel {
     var ed2k: Ed2kController?
     var networkStatus: NetworkStatus
     var engineStates: [TaskKind: EngineState] = Dictionary(uniqueKeysWithValues: TaskKind.allCases.map { ($0, .unavailable) })
+    var videoPreparationProgress: VideoEngineBootstrap.PreparationProgress.Snapshot?
     /// 历史读取、备份或写入异常；独立于引擎启停，避免启动成功后覆盖诊断。
     var taskHistoryIssue: String?
     @ObservationIgnored private var historyStore: TaskHistoryStore?

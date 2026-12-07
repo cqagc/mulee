@@ -13133,28 +13133,88 @@
     "文件位置已更改": {
       "extractionState": "manual",
       "localizations": {
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "文件位置已更改" } },
-        "en": { "stringUnit": { "state": "translated", "value": "File location changed" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "檔案位置已變更" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "ファイルの場所が変更されました" } }
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件位置已更改"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File location changed"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檔案位置已變更"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルの場所が変更されました"
+          }
+        }
       }
     },
     "重新关联…": {
       "extractionState": "manual",
       "localizations": {
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "重新关联…" } },
-        "en": { "stringUnit": { "state": "translated", "value": "Relink…" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "重新關聯…" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "再関連付け…" } }
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新关联…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relink…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新關聯…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再関連付け…"
+          }
+        }
       }
     },
     "重新下载「%@」？": {
       "extractionState": "manual",
       "localizations": {
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "重新下载「%@」？" } },
-        "en": { "stringUnit": { "state": "translated", "value": "Download “%@” again?" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "重新下載「%@」？" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "「%@」を再ダウンロードしますか？" } }
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新下载「%@」？"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download “%@” again?"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新下載「%@」？"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」を再ダウンロードしますか？"
+          }
+        }
       }
     },
     "找不到文件": {
@@ -29451,6 +29511,238 @@
           "stringUnit": {
             "state": "translated",
             "value": "ミラーアドレスを追加しました。同じファイルをダウンロードしています。"
+          }
+        }
+      }
+    },
+    "扩展已安装到 %@，但访达无法选中该文件夹。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扩展已安装到 %@，但访达无法选中该文件夹。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The extension was installed to %@, but Finder couldn't select the folder."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "延伸功能已安裝到 %@，但 Finder 無法選取該資料夾。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拡張機能は %@ にインストールしましたが、Finderでフォルダを選択できませんでした。"
+          }
+        }
+      }
+    },
+    "无法安装 Chrome 扩展：%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法安装 Chrome 扩展：%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't install the Chrome extension: %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法安裝 Chrome 延伸功能：%@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome拡張機能をインストールできません：%@"
+          }
+        }
+      }
+    },
+    "拷贝 chrome://extensions": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷贝 chrome://extensions"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy chrome://extensions"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷貝 chrome://extensions"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chrome://extensionsをコピー"
+          }
+        }
+      }
+    },
+    "无法拷贝 chrome://extensions。请在 Chrome 地址栏手动输入。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法拷贝 chrome://extensions。请在 Chrome 地址栏手动输入。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't copy chrome://extensions. Type it in the Chrome address bar."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法拷貝 chrome://extensions。請在 Chrome 網址列手動輸入。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chrome://extensionsをコピーできません。Chromeのアドレスバーに直接入力してください。"
+          }
+        }
+      }
+    },
+    "已在访达中显示扩展文件夹：\n%@\n\n在 Chrome 地址栏打开 chrome://extensions（可拷贝到剪贴板后粘贴），开启「开发者模式」，点「加载已解压的扩展程序」，选择这个文件夹。\n以后 Mulee 更新时会自动更新这个文件夹，在 chrome://extensions 点扩展卡片上的刷新按钮即可。\n\n首次交接时选择「打开 Mulee」，可勾选「始终允许」。要传递 B 站 / YouTube 登录状态，还需在 设置·视频 里允许。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已在访达中显示扩展文件夹：\n%@\n\n在 Chrome 地址栏打开 chrome://extensions（可拷贝到剪贴板后粘贴），开启「开发者模式」，点「加载已解压的扩展程序」，选择这个文件夹。\n以后 Mulee 更新时会自动更新这个文件夹，在 chrome://extensions 点扩展卡片上的刷新按钮即可。\n\n首次交接时选择「打开 Mulee」，可勾选「始终允许」。要传递 B 站 / YouTube 登录状态，还需在 设置·视频 里允许。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The extension folder is shown in Finder:\n%@\n\nOpen chrome://extensions in the Chrome address bar (you can copy it and paste), turn on Developer mode, click \"Load unpacked\" and choose this folder.\nWhen Mulee updates, it updates this folder too. Click the reload button on the extension card in chrome://extensions.\n\nThe first time links are handed over, choose \"Open Mulee\" and you can tick \"Always allow\". To share Bilibili / YouTube sign-in, also allow it in Settings › Video."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已在 Finder 中顯示延伸功能資料夾：\n%@\n\n在 Chrome 網址列開啟 chrome://extensions（可拷貝到剪貼簿後貼上），啟用「開發人員模式」，點「載入未封裝項目」，選擇這個資料夾。\n以後 Mulee 更新時會自動更新這個資料夾，在 chrome://extensions 點延伸功能卡片上的重新載入按鈕即可。\n\n第一次交接時選擇「開啟 Mulee」，可勾選「一律允許」。要傳遞 B 站 / YouTube 登入狀態，還需在 設定·影片 裡允許。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拡張機能のフォルダをFinderに表示しました：\n%@\n\nChromeのアドレスバーでchrome://extensionsを開き（コピーして貼り付けできます）、「デベロッパーモード」を有効にして「パッケージ化されていない拡張機能を読み込む」でこのフォルダを選択してください。\nMuleeを更新するとこのフォルダも自動で更新されます。chrome://extensionsで拡張機能カードの再読み込みボタンを押してください。\n\n初回は「Muleeを開く」を選びます。「常に許可」も選択できます。Bilibili / YouTubeのログイン状態を渡すには、「設定」＞「動画」でも許可してください。"
+          }
+        }
+      }
+    },
+    "正在下载视频工具 %@ / %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在下载视频工具 %@ / %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading video tools %@ / %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在下載影片工具 %@ / %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "動画ツールをダウンロード中 %@ / %@"
+          }
+        }
+      }
+    },
+    "正在下载视频工具 %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在下载视频工具 %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading video tools %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在下載影片工具 %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "動画ツールをダウンロード中 %@"
+          }
+        }
+      }
+    },
+    "正在校验视频工具": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在校验视频工具"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifying video tools"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在驗證影片工具"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "動画ツールを検証中"
           }
         }
       }

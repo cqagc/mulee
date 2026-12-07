@@ -12,7 +12,9 @@ struct TaskInspectorView: View {
             let displayTask = task.kind == .bittorrent ? torrentModel.displayTask(task) : task
             let presentation = TaskPresentation(
                 task: displayTask, seedingAction: settings.seedingAction, schedule: .init(settings: settings),
-                isYieldingSlot: model.stalledYieldTaskIDs.contains(task.id)
+                isYieldingSlot: model.stalledYieldTaskIDs.contains(task.id),
+                videoPreparationProgress: task.kind == .video && task.status == .queued && task.engineTaskID == nil
+                    ? model.videoPreparationProgress : nil
             )
 
             ScrollView {

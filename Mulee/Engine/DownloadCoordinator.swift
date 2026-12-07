@@ -98,7 +98,7 @@ final class DownloadCoordinator {
                     if let factory = self.videoEngineFactory {
                         engine = try await factory(videoConfiguration)
                     } else if let videoBootstrap = self.videoBootstrap {
-                        engine = try await videoBootstrap.makeEngine(configuration: videoConfiguration)
+                        engine = try await self.prepareVideoEngine(videoBootstrap, configuration: videoConfiguration, token: token)
                         // 没有 ffmpeg 时引擎照常启动：单文件格式仍能下载，只是不能合并音视频。
                         self.videoFFmpegURL = await videoBootstrap.ffmpegURL
                     } else {
@@ -121,6 +121,7 @@ final class DownloadCoordinator {
                     }
                     self.engines.append(engine)
                     self.started.insert(.video)
+                    self.model.videoPreparationProgress = nil
                     self.model.engineStates[.video] = self.videoBootstrap == nil ? .running : EngineStatusPresentation.videoReadyState(ffmpegURL: self.videoFFmpegURL)
                     self.configureVideo(self.videoConfiguration)
                     await self.refreshScheduling(sample: false)
@@ -128,6 +129,7 @@ final class DownloadCoordinator {
                 } catch {
                     guard self.generation == token, !Task.isCancelled else { return }
                     let reason = EngineStatusPresentation.errorMessage(error)
+                    self.model.videoPreparationProgress = nil
                     self.model.engineStates[.video] = .failed(reason)
                     self.failWaitingVideos(reason: reason)
                 }
@@ -187,8 +189,24 @@ final class DownloadCoordinator {
         }
     }
 
+    private func prepareVideoEngine(
+        _ bootstrap: VideoEngineBootstrap, configuration: VideoEngineConfiguration, token: UUID
+    ) async throws -> YtDlpEngine {
+        let progress = VideoEngineBootstrap.PreparationProgress()
+        let updates = Task {
+            while !Task.isCancelled, generation == token {
+                let snapshot = progress.snapshot
+                if model.videoPreparationProgress != snapshot { model.videoPreparationProgress = snapshot }
+                try await Task.sleep(for: .milliseconds(250))
+            }
+        }
+        defer { updates.cancel() }
+        return try await bootstrap.makeEngine(configuration: configuration, progress: progress)
+    }
+
     func stop() async {
         generation = nil
+        model.videoPreparationProgress = nil
         model.stalledYieldTaskIDs.removeAll()
         httpResumeAttempts.removeAll()
         volumeWriteFailures.removeAll()

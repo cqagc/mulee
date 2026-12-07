@@ -43,13 +43,13 @@ Safari 优先通过 `nativeMessaging` 把入口 URL 交给扩展的 Swift handle
 
 ### Chrome（MV3）
 
-在 Mulee「设置 → 通用」点「安装 Chrome 扩展…」，会在访达显示 App 内置的 `BrowserExtensions/chrome` 目录，并展示操作说明：
+在 Mulee「设置 → 通用 → 浏览器扩展」点「安装 Chrome 扩展…」。Mulee 会安装扩展，并在访达中选中 `~/Library/Application Support/Mulee/BrowserExtensions/chrome`。
 
-1. 把 `chrome` 文件夹复制到固定位置，例如「文稿」，避免更新 App 后 Chrome 加载目录发生变化。
-2. 在 Chrome 打开 `chrome://extensions`，启用「开发者模式」。
-3. 点「加载已解压的扩展程序」，选择复制后的 `chrome` 文件夹。
+1. 在 Chrome 地址栏打开 `chrome://extensions`，开启「开发者模式」。可以在 Mulee 的安装提示中拷贝这个地址。
+2. 点「加载已解压的扩展程序」，选择访达中选中的 `chrome` 文件夹。
 
-也可以解压同目录的 `mulee-chrome.zip`，加载解压后的 `chrome` 文件夹。
+Mulee 更新后会在启动时同步该文件夹。在 `chrome://extensions` 点扩展卡片上的刷新按钮即可加载新版本。
+如需手动安装，也可解压随 App 提供的 `mulee-chrome.zip`，加载解压后的 `chrome` 文件夹。
 Chrome 不允许 manifest 引用扩展目录外的文件，所以源码中的 `Extensions/Chrome/manifest.json` 需要先打包，不能直接加载源码目录。
 
 Chrome 用 `tabs.create` / `tabs.update` 打开 `mulee://add`。首次出现「是否打开 Mulee」提示是正常行为，选择「打开 Mulee」，可勾选「始终允许」（是否提供此选项由浏览器决定）。临时交接页在切回浏览器时自动关闭；取消提示时可以点「关闭此标签页」。大批链接会分成多个入口请求，每批可能分别提示。

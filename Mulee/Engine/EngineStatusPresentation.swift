@@ -13,14 +13,24 @@ enum EngineStatusPresentation {
         }
     }
 
-    static func videoTitle(for state: EngineState) -> String {
+    static func videoTitle(for state: EngineState, progress: VideoEngineBootstrap.PreparationProgress.Snapshot? = nil) -> String {
         switch state {
         case .running: String(localized: "就绪")
-        case .preparing: String(localized: "正在准备")
+        case .preparing: videoPreparationTitle(progress) ?? String(localized: "正在准备")
         case .missingFFmpeg: String(localized: "缺少 ffmpeg，音视频合并不可用")
         case .unavailable: String(localized: "未接入")
         case .failed(let reason): String(localized: "启动失败：\(reason)")
         }
+    }
+
+    static func videoPreparationTitle(_ progress: VideoEngineBootstrap.PreparationProgress.Snapshot?) -> String? {
+        guard let progress else { return nil }
+        guard !progress.downloadingTools.isEmpty else { return String(localized: "正在校验视频工具") }
+        let received = TaskPresentation.bytes(progress.receivedBytes)
+        if let total = progress.totalBytes {
+            return String(localized: "正在下载视频工具 \(received) / \(TaskPresentation.bytes(total))")
+        }
+        return String(localized: "正在下载视频工具 \(received)")
     }
 
     static func videoReadyState(ffmpegURL: URL?) -> EngineState {

@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import Synchronization
 import Testing
 @testable import MuleeCore
 
@@ -41,6 +42,84 @@ struct ManagedToolTests {
         #expect(try await updated.record(for: tool)?.version == "version-two")
         #expect(try await updated.installedURL(for: tool) == binary)
         #expect(try FileManager.default.contentsOfDirectory(atPath: root.path).sorted() == ["test-tool", "test-tool.json"])
+    }
+
+    @Test func progressReportsArchiveBytesAndSkipsAlreadyInstalledTool() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("ManagedTool-progress-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let tool = ManagedTool.ytDlp()
+        let payload = Data("#!/bin/sh\necho progress-fixture\n".utf8)
+        let bytes = Int64(payload.count)
+        let updates = Mutex<[ManagedToolInstaller.Progress]>([])
+        let installer = ManagedToolInstaller(directory: root) { source, destination, report in
+            if source == tool.downloadURL {
+                report(10, nil)
+                report(bytes, bytes)
+                try payload.write(to: destination)
+            } else {
+                report(99, 99)
+                try Self.sums(payload, filename: tool.downloadURL.lastPathComponent).write(to: destination)
+            }
+        }
+
+        let installed = try await installer.install(tool) { update in
+            updates.withLock { $0.append(update) }
+        }
+        let progress = updates.withLock { $0 }
+        #expect(progress == [
+            .downloading(receivedBytes: 0, totalBytes: nil),
+            .downloading(receivedBytes: 10, totalBytes: nil),
+            .downloading(receivedBytes: bytes, totalBytes: bytes),
+            .verifying(downloadedBytes: bytes)
+        ])
+
+        let reused = try await installer.install(tool) { _ in
+            Issue.record("已安装的工具不应报告下载进度")
+        }
+        #expect(reused == installed)
+    }
+
+    @Test(.timeLimit(.minutes(1))) func cancellingOneWaiterKeepsSharedDownloadRunning() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("ManagedTool-shared-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let tool = ManagedTool.ytDlp()
+        let payload = Data("#!/bin/sh\necho shared-fixture\n".utf8)
+        let archiveRequests = Mutex(0)
+        let release = AsyncStream<Void>.makeStream()
+        let firstProgress = AsyncStream<ManagedToolInstaller.Progress>.makeStream()
+        let secondProgress = AsyncStream<ManagedToolInstaller.Progress>.makeStream()
+        defer { release.continuation.finish() }
+        let installer = ManagedToolInstaller(directory: root) { source, destination, report in
+            if source == tool.downloadURL {
+                archiveRequests.withLock { $0 += 1 }
+                report(12, 35)
+                for await _ in release.stream {}
+                try Task.checkCancellation()
+                try payload.write(to: destination)
+            } else {
+                try Self.sums(payload, filename: tool.downloadURL.lastPathComponent).write(to: destination)
+            }
+        }
+        let first = Task {
+            try await installer.install(tool) { firstProgress.continuation.yield($0) }
+        }
+        defer { first.cancel() }
+        let active = ManagedToolInstaller.Progress.downloading(receivedBytes: 12, totalBytes: 35)
+        var firstUpdates = firstProgress.stream.makeAsyncIterator()
+        #expect(await firstUpdates.next() == .downloading(receivedBytes: 0, totalBytes: nil))
+        try #require(await firstUpdates.next() == active)
+        let second = Task {
+            try await installer.install(tool) { secondProgress.continuation.yield($0) }
+        }
+        defer { second.cancel() }
+        var secondUpdates = secondProgress.stream.makeAsyncIterator()
+        try #require(await secondUpdates.next() == active)
+
+        first.cancel()
+        await #expect(throws: CancellationError.self) { try await first.value }
+        release.continuation.finish()
+        #expect(try await second.value.lastPathComponent == tool.name)
+        #expect(archiveRequests.withLock { $0 } == 1)
     }
 
     @Test func checksumFailurePreservesExistingTool() async throws {

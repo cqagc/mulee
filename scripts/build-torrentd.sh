@@ -20,7 +20,7 @@ elif [ "$#" != 0 ]; then
   error "用法：$0 [--standalone]"
 fi
 for tool in cmake clang++ patch; do
-  command -v "$tool" >/dev/null || error "缺少 $tool；请安装 Xcode 命令行工具并运行 brew install cmake boost"
+  command -v "$tool" >/dev/null || error "缺少 ${tool}；请安装 Xcode 命令行工具并运行 brew install cmake boost"
 done
 BOOST=/opt/homebrew/opt/boost
 [ -f "$BOOST/include/boost/json/src.hpp" ] || error "缺少 Boost；请运行 brew install cmake boost"

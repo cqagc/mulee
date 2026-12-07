@@ -25,7 +25,7 @@ if [ "$STANDALONE" = 0 ]; then
 fi
 [ "$(uname -m)" = arm64 ] || error "仅支持 Apple Silicon arm64 构建机。"
 for tool in autoreconf automake glibtoolize autopoint pkg-config git make xcrun codesign otool vtool lipo; do
-  command -v "$tool" >/dev/null || error "缺少 $tool；请安装 Xcode 命令行工具及 autoconf automake libtool gettext pkgconf。"
+  command -v "$tool" >/dev/null || error "缺少 ${tool}；请安装 Xcode 命令行工具及 autoconf automake libtool gettext pkgconf。"
 done
 SOURCE="$SRCROOT/ThirdParty/aria2"
 # 空子模块目录中的 git 会向上找到父仓库，因此先检查模块自身的 .git。

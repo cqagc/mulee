@@ -4,6 +4,7 @@ struct NetworkStatusRow: View {
     let title: String
     let value: String
     let isHealthy: Bool?
+    var valueLineLimit = 1
 
     var body: some View {
         HStack(spacing: 8) {
@@ -13,9 +14,11 @@ struct NetworkStatusRow: View {
                 .accessibilityHidden(true)
             Text(title)
                 .foregroundStyle(.secondary)
+                .fixedSize(horizontal: valueLineLimit > 1, vertical: false)
             Spacer(minLength: 4)
             Text(value)
-                .lineLimit(1)
+                .lineLimit(valueLineLimit)
+                .multilineTextAlignment(.trailing)
                 .truncationMode(.tail)
                 .help(value)
         }

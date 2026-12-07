@@ -171,8 +171,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         NSApp.servicesProvider = servicesProvider
         NSUpdateDynamicServices()
-        if !AppEnvironment.isRunningUnitTests, !Self.wasLaunchedAtLogin {
-            model?.mainWindowRequest += 1
+        if !AppEnvironment.isRunningUnitTests {
+            ChromeExtensionInstaller.updateInstalledCopy()
+            if !Self.wasLaunchedAtLogin {
+                model?.mainWindowRequest += 1
+            }
         }
         updates.startAutomaticChecks()
         guard let coordinator, let settings else { return }

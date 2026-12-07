@@ -49,7 +49,8 @@ struct TaskStatusView: View {
             }
             .font(.caption)
             .monospacedDigit()
-            .lineLimit(presentation.isYieldingSlot ? 2 : presentation.schedulePauseTitle == nil ? 1 : 3)
+            .lineLimit(presentation.isYieldingSlot || presentation.videoPreparationProgress != nil
+                ? 2 : presentation.schedulePauseTitle == nil ? 1 : 3)
             .help(presentation.showsBidirectionalRates ? "\(String(localized: "下载速度 \(TaskPresentation.rate(presentation.task.downloadRate))"))  \(String(localized: "上传速度 \(TaskPresentation.rate(presentation.task.uploadRate))"))" : presentation.statusTitle)
         }
     }

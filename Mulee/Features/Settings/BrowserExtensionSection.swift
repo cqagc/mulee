@@ -57,9 +57,18 @@ struct BrowserExtensionSection: View {
             refreshID &+= 1
         }
         .alert("安装 Chrome 扩展", isPresented: $showsChromeInstructions) {
+            Button(String(localized: "拷贝 chrome://extensions"), action: copyChromeExtensionsAddress)
             Button("好", role: .cancel) {}
         } message: {
-            Text("已在访达中显示扩展目录。请先把 chrome 文件夹复制到固定位置，再打开 chrome://extensions，启用「开发者模式」，点「加载已解压的扩展程序」，选择复制后的 chrome 文件夹。首次交接时选择「打开 Mulee」，可勾选「始终允许」。要传递 B 站 / YouTube 登录状态，还需在 设置·视频 里允许。")
+            Text(String(localized: """
+            已在访达中显示扩展文件夹：
+            \(ChromeExtensionInstaller.installedDirectory.path)
+
+            在 Chrome 地址栏打开 chrome://extensions（可拷贝到剪贴板后粘贴），开启「开发者模式」，点「加载已解压的扩展程序」，选择这个文件夹。
+            以后 Mulee 更新时会自动更新这个文件夹，在 chrome://extensions 点扩展卡片上的刷新按钮即可。
+
+            首次交接时选择「打开 Mulee」，可勾选「始终允许」。要传递 B 站 / YouTube 登录状态，还需在 设置·视频 里允许。
+            """))
         }
     }
 
@@ -88,15 +97,31 @@ struct BrowserExtensionSection: View {
     }
 
     private func revealChromeExtension() {
-        guard let resources = Bundle.main.resourceURL else { return }
-        let directory = resources.appending(path: "BrowserExtensions/chrome", directoryHint: .isDirectory)
-        guard FileManager.default.fileExists(atPath: directory.path) else {
-            issue = String(localized: "此构建未包含 Chrome 扩展。")
+        issue = nil
+        do {
+            try ChromeExtensionInstaller.bundled().install()
+        } catch ChromeExtensionInstaller.InstallError.missingSource {
+            issue = ChromeExtensionInstaller.InstallError.missingSource.localizedDescription
+            return
+        } catch {
+            issue = String(localized: "无法安装 Chrome 扩展：\(error.localizedDescription)")
             return
         }
-        issue = nil
-        NSWorkspace.shared.activateFileViewerSelecting([directory])
+
+        let directory = ChromeExtensionInstaller.installedDirectory
+        guard NSWorkspace.shared.selectFile(directory.path, inFileViewerRootedAtPath: directory.deletingLastPathComponent().path) else {
+            issue = String(localized: "扩展已安装到 \(directory.path)，但访达无法选中该文件夹。")
+            return
+        }
         showsChromeInstructions = true
+    }
+
+    private func copyChromeExtensionsAddress() {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        if !pasteboard.setString("chrome://extensions", forType: .string) {
+            issue = String(localized: "无法拷贝 chrome://extensions。请在 Chrome 地址栏手动输入。")
+        }
     }
 }
 

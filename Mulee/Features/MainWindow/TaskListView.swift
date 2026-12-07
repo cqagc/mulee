@@ -19,7 +19,9 @@ struct TaskListView: View {
             ForEach(sortedTasks) { task in
                 TaskRowView(presentation: TaskPresentation(
                     task: task, seedingAction: settings.seedingAction, schedule: .init(settings: settings),
-                    isYieldingSlot: model.stalledYieldTaskIDs.contains(task.id)
+                    isYieldingSlot: model.stalledYieldTaskIDs.contains(task.id),
+                    videoPreparationProgress: task.kind == .video && task.status == .queued && task.engineTaskID == nil
+                        ? model.videoPreparationProgress : nil
                 ))
                     .equatable()
                     .tag(task.id)

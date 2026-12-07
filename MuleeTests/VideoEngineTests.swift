@@ -1,6 +1,7 @@
 import CryptoKit
 import Foundation
 import MuleeCore
+import Synchronization
 import Testing
 @testable import Mulee
 
@@ -245,12 +246,100 @@ import Testing
         try seedTools(["yt-dlp-stable", "deno", "ffmpeg", "ffprobe"], in: bin)
         let bootstrap = VideoEngineBootstrap(directory: root, allowHomebrewFallback: false)
 
-        let engine = try await bootstrap.makeEngine(configuration: VideoEngineConfiguration())
+        let progress = VideoEngineBootstrap.PreparationProgress()
+        let engine = try await bootstrap.makeEngine(configuration: VideoEngineConfiguration(), progress: progress)
+        #expect(progress.snapshot == nil)
         try await engine.start(options: EngineOptions(downloadDirectory: root.appendingPathComponent("downloads")))
         #expect(try await engine.snapshots().isEmpty)
         #expect(await bootstrap.ffmpegURL == bin.appendingPathComponent("ffmpeg"))
         #expect(await bootstrap.ffmpegPreparationError == nil)
         await engine.stop()
+    }
+
+    @Test func fatalVideoToolFailureCancelsAllParallelDownloads() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("Mulee-video-parallel-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let started = Mutex<Set<URL>>([])
+        let cancelled = Mutex<Set<URL>>([])
+        let failYtDlp = AsyncStream<Void>.makeStream()
+        let required = ManagedTool.ytDlp().downloadURL
+        let otherTools = Set([ManagedTool.deno, .ffmpeg, .ffprobe].map(\.downloadURL))
+        let installer = ManagedToolInstaller(directory: root.appendingPathComponent("bin")) { url, _, report in
+            report(30_000_000, 62_500_000)
+            started.withLock { _ = $0.insert(url) }
+            if url == required {
+                for await _ in failYtDlp.stream {}
+                throw EngineError.invalidResponse("yt-dlp fixture failure")
+            }
+            do {
+                try await Task.sleep(for: .seconds(30))
+                Issue.record("附属工具的下载应该取消")
+            } catch is CancellationError {
+                cancelled.withLock { _ = $0.insert(url) }
+                throw CancellationError()
+            }
+        }
+        let model = AppModel(tasks: [])
+        let bootstrap = VideoEngineBootstrap(directory: root, allowHomebrewFallback: false, installer: installer)
+        let coordinator = DownloadCoordinator(model: model, engines: [], videoBootstrap: bootstrap)
+        await coordinator.start(options: EngineOptions(downloadDirectory: root))
+        await coordinator.add(links: LinkParser.parse("https://www.youtube.com/watch?v=fixture"), autoExtract: false)
+
+        do {
+            try await waitUntil { started.withLock { $0 } == otherTools.union([required]) }
+            try await waitUntil { model.videoPreparationProgress?.receivedBytes == 120_000_000 }
+            let progress = try #require(model.videoPreparationProgress)
+            #expect(progress.totalBytes == 250_000_000)
+            #expect(progress.downloadingTools == ["deno", "ffmpeg", "ffprobe", "yt-dlp-stable"])
+            #expect(model.engineStates[.video] == .preparing)
+            let task = try #require(model.tasks.first)
+            #expect(TaskPresentation(task: task, videoPreparationProgress: progress).statusSubtitle ==
+                    EngineStatusPresentation.videoTitle(for: .preparing, progress: progress))
+
+            failYtDlp.continuation.finish()
+            try await waitUntil {
+                if case .failed = model.engineStates[.video] { return true }
+                return false
+            }
+            #expect(cancelled.withLock { $0 } == otherTools)
+            #expect(model.videoPreparationProgress == nil)
+            #expect(model.tasks.first?.status == .failed)
+            #expect(model.tasks.first?.errorMessage?.contains("yt-dlp fixture failure") == true)
+        } catch {
+            failYtDlp.continuation.finish()
+            await coordinator.stop()
+            throw error
+        }
+        await coordinator.stop()
+    }
+
+    @Test func videoPreparationTitlesAndWaitingRowUseCurrentProgress() throws {
+        let progress = VideoEngineBootstrap.PreparationProgress()
+        let ytDlp = ManagedTool.ytDlp()
+        let received = TaskPresentation.bytes(120_000_000)
+        let total = TaskPresentation.bytes(250_000_000)
+
+        #expect(EngineStatusPresentation.videoTitle(for: .preparing, progress: progress.snapshot) == "正在准备")
+        progress.report(.downloading(receivedBytes: 120_000_000, totalBytes: nil), for: ytDlp)
+        #expect(EngineStatusPresentation.videoTitle(for: .preparing, progress: progress.snapshot) == "正在下载视频工具 \(received)")
+        progress.report(.downloading(receivedBytes: 120_000_000, totalBytes: 250_000_000), for: ytDlp)
+        let downloading = try #require(progress.snapshot)
+        #expect(EngineStatusPresentation.videoTitle(for: .preparing, progress: downloading) == "正在下载视频工具 \(received) / \(total)")
+
+        progress.report(.verifying(downloadedBytes: 250_000_000), for: ytDlp)
+        let verifying = try #require(progress.snapshot)
+        #expect(verifying.downloadingTools.isEmpty)
+        #expect(EngineStatusPresentation.videoTitle(for: .preparing, progress: verifying) == "正在校验视频工具")
+        #expect(EngineStatusPresentation.videoTitle(for: .running, progress: verifying) == "就绪")
+
+        var task = try #require(MockData.tasks.first)
+        task.kind = .video
+        task.status = .queued
+        task.engineTaskID = nil
+        let downloadRow = TaskRowView(presentation: TaskPresentation(task: task, videoPreparationProgress: downloading))
+        let verifyRow = TaskRowView(presentation: TaskPresentation(task: task, videoPreparationProgress: verifying))
+        #expect(downloadRow != verifyRow)
+        #expect(verifyRow.presentation.statusSubtitle == "正在校验视频工具")
     }
 
     /// ffmpeg 准备失败不拖垮视频引擎：照常启动并接收任务，只是状态提示不能合并音视频。
@@ -260,8 +349,12 @@ import Testing
         let bin = root.appendingPathComponent("bin")
         try seedTools(["yt-dlp-stable", "deno"], in: bin)
         let gate = VideoEnginePreparationGate()
-        let installer = ManagedToolInstaller(directory: bin) { _, _ in
-            await gate.wait()
+        let installer = ManagedToolInstaller(directory: bin) { url, _ in
+            if url == ManagedTool.ffmpeg.downloadURL {
+                await gate.wait()
+            } else {
+                try await Task.sleep(for: .seconds(30))
+            }
             throw EngineError.invalidResponse("ffmpeg 下载失败")
         }
         let bootstrap = VideoEngineBootstrap(directory: root, allowHomebrewFallback: false, installer: installer)
@@ -321,7 +414,8 @@ import Testing
 
             await #expect(throws: EngineError.self) { try await bootstrap.resolveFFmpeg() }
             var iterator = pair.stream.makeAsyncIterator()
-            #expect(await iterator.next() == ManagedTool.ffmpeg.downloadURL)
+            let first = await iterator.next()
+            #expect(first == ManagedTool.ffmpeg.downloadURL || first == ManagedTool.ffprobe.downloadURL)
         }
     }
 

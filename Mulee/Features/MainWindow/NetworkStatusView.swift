@@ -15,7 +15,12 @@ struct NetworkStatusView: View {
             Divider()
                 .padding(.bottom, 4)
             NetworkStatusRow(title: String(localized: "下载引擎"), value: EngineStatusPresentation.title(for: engineState), isHealthy: engineState == .unavailable ? nil : engineState == .running)
-            NetworkStatusRow(title: String(localized: "视频引擎"), value: EngineStatusPresentation.videoTitle(for: videoState), isHealthy: videoState == .unavailable ? nil : videoState == .running)
+            NetworkStatusRow(
+                title: String(localized: "视频引擎"),
+                value: EngineStatusPresentation.videoTitle(for: videoState, progress: model.videoPreparationProgress),
+                isHealthy: videoState == .unavailable ? nil : videoState == .running,
+                valueLineLimit: videoState == .preparing && model.videoPreparationProgress != nil ? 3 : 1
+            )
             NetworkStatusRow(title: String(localized: "BT 引擎"), value: EngineStatusPresentation.videoTitle(for: btState), isHealthy: btState == .unavailable ? nil : btState == .running)
             NetworkStatusRow(title: String(localized: "电驴引擎"), value: EngineStatusPresentation.videoTitle(for: ed2kState), isHealthy: ed2kState == .unavailable ? nil : ed2kState == .running)
             if let issue = model.ed2k?.issue {

@@ -12,12 +12,14 @@ struct TaskPresentation {
     let schedule: TransferScheduleController.Configuration?
     let seedingAction: SettingsModel.SeedingAction
     let isYieldingSlot: Bool
+    let videoPreparationProgress: VideoEngineBootstrap.PreparationProgress.Snapshot?
 
     init(
         task: DownloadTask, now: Date = .now, calendar: Calendar = .current,
         seedingAction: SettingsModel.SeedingAction = .throttle,
         schedule: TransferScheduleController.Configuration? = nil,
-        isYieldingSlot: Bool = false
+        isYieldingSlot: Bool = false,
+        videoPreparationProgress: VideoEngineBootstrap.PreparationProgress.Snapshot? = nil
     ) {
         self.task = task
         self.now = now
@@ -25,6 +27,7 @@ struct TaskPresentation {
         self.seedingAction = seedingAction
         self.schedule = schedule
         self.isYieldingSlot = isYieldingSlot
+        self.videoPreparationProgress = videoPreparationProgress
     }
 
     var typeLabel: String {
@@ -176,7 +179,12 @@ struct TaskPresentation {
             }
         case .paused: ""
         case .failed: task.errorMessage ?? String(localized: "可稍后重试")
-        case .queued: task.kind == .video && task.engineTaskID == nil ? String(localized: "正在准备视频工具") : String(localized: "等待空位")
+        case .queued:
+            if task.kind == .video, task.engineTaskID == nil {
+                EngineStatusPresentation.videoPreparationTitle(videoPreparationProgress) ?? String(localized: "正在准备视频工具")
+            } else {
+                String(localized: "等待空位")
+            }
         case .engineUnavailable: String(localized: "暂时只记录链接")
         }
     }

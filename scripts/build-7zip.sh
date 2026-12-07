@@ -20,7 +20,7 @@ if [ "$STANDALONE" = 0 ]; then
 fi
 [ "$(uname -m)" = arm64 ] || error "仅支持 Apple Silicon arm64 构建机。"
 for tool in git make xcrun codesign otool vtool lipo; do
-  command -v "$tool" >/dev/null || error "缺少 $tool；请安装 Xcode 命令行工具。"
+  command -v "$tool" >/dev/null || error "缺少 ${tool}；请安装 Xcode 命令行工具。"
 done
 SOURCE="$SRCROOT/ThirdParty/7zip"
 # 缓存键始终使用父仓库索引记录的 gitlink，不依赖子模块是否初始化。

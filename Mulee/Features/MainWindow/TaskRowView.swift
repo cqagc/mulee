@@ -8,6 +8,9 @@ struct TaskRowView: View, Equatable {
               lhs.presentation.seedingAction == rhs.presentation.seedingAction,
               lhs.presentation.statusTitle == rhs.presentation.statusTitle,
               lhs.presentation.calendar == rhs.presentation.calendar else { return false }
+        if lhs.presentation.videoPreparationProgress != rhs.presentation.videoPreparationProgress {
+            return lhs.presentation.statusSubtitle == rhs.presentation.statusSubtitle
+        }
         // 等待天数仍随时钟变化；其他行不因每次新建 presentation 的 now 而重绘。
         return lhs.presentation.task.status != .waitingForSources
             || lhs.presentation.statusSubtitle == rhs.presentation.statusSubtitle

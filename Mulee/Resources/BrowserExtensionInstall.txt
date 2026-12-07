@@ -3,11 +3,12 @@ Mulee 浏览器扩展 / Browser extension
 首次启动时点「安装浏览器扩展…」，或从「关于 Mulee」打开同一入口。
 
 Chrome 安装：
-1. 把随 App 提供的 chrome 文件夹复制到固定位置（例如「文稿」）。
-2. 在 Chrome 打开 chrome://extensions，启用「开发者模式」。
-3. 点「加载已解压的扩展程序」，选择复制后的 chrome 文件夹。
+1. 在 Mulee 点「安装 Chrome 扩展…」，Mulee 会安装扩展并在访达中选中 ~/Library/Application Support/Mulee/BrowserExtensions/chrome。
+2. 在 Chrome 地址栏打开 chrome://extensions，开启「开发者模式」。可以在 Mulee 的安装提示中拷贝这个地址。
+3. 点「加载已解压的扩展程序」，选择访达中选中的 chrome 文件夹。
 4. 首次发送时选择「打开 Mulee」，可勾选「始终允许」。
-也可解压 mulee-chrome.zip 后加载其中的 chrome 文件夹。
+Mulee 更新后会在启动时同步该文件夹。在 chrome://extensions 点扩展卡片上的刷新按钮即可加载新版本。
+如需手动安装，也可解压 mulee-chrome.zip 后加载其中的 chrome 文件夹。
 
 Safari：在 Mulee 的「设置 → 通用 → 浏览器扩展」点「在 Safari 中启用」。
 
@@ -19,11 +20,12 @@ Safari：在 Mulee 的「设置 → 通用 → 浏览器扩展」点「在 Safar
 Choose Install Browser Extension… on first launch or in About Mulee.
 
 Chrome installation:
-1. Copy the bundled chrome folder to a permanent location, such as Documents.
-2. Open chrome://extensions and enable Developer mode.
-3. Choose Load unpacked and select the copied chrome folder.
+1. Choose Install Chrome Extension… in Mulee. Mulee installs the extension and selects ~/Library/Application Support/Mulee/BrowserExtensions/chrome in Finder.
+2. Open chrome://extensions in Chrome and enable Developer mode. You can copy this address from the installation prompt in Mulee.
+3. Choose Load unpacked and select the chrome folder shown in Finder.
 4. Choose Open Mulee in the external-protocol prompt; Always allow is optional.
-You can also extract mulee-chrome.zip and load its chrome folder.
+After an update, Mulee syncs this folder on launch. Click Reload on the extension card at chrome://extensions to load the new version.
+For manual installation, extract mulee-chrome.zip and load its chrome folder.
 
 Safari: Mulee → Settings → General → Browser extensions → Enable in Safari.
 Selected links are sent to Mulee on this Mac. Access to website login information
